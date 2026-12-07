@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar from 2023-01-01 to 90 days ahead.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+
+  - name: dim_customers
+    description: One row per customer with lifetime job and payment totals.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: dim_technicians
+    description: One row per technician.
+    columns:
+      - name: technician_id
+        data_tests: [unique, not_null]
+
+  - name: fct_jobs
+    description: One row per job, with invoice and payment status.
+    columns:
+      - name: job_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('dim_customers')", field: customer_id}
+      - name: technician_id
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('dim_technicians')", field: technician_id}
+      - name: scheduled_date
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('dim_date')", field: date_day}
+
+  - name: fct_payments
+    description: One row per payment (incremental).
+    columns:
+      - name: payment_id
+        data_tests: [unique, not_null]
+      - name: amount
+        data_tests: [not_null]
+
+  - name: mart_monthly_revenue
+    description: Jobs completed, amount invoiced and amount collected per month.
+    columns:
+      - name: month_start
+        data_tests: [unique, not_null]
+
+  - name: mart_technician_performance
+    description: Completed jobs, labour hours and billed revenue per technician per month.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [technician_id, month_start]

@@ -1,0 +1,17 @@
+# Credentials come from environment variables (set by scripts/dbt_env.ps1 from
+# `terraform output`), so no secrets are stored in this file.
+fieldops:
+  target: dev
+  outputs:
+    dev:
+      type: redshift
+      host: "{{ env_var('REDSHIFT_HOST') }}"
+      port: 5439
+      user: "{{ env_var('REDSHIFT_USER') }}"
+      password: "{{ env_var('REDSHIFT_PASSWORD') }}"
+      dbname: warehouse
+      schema: analytics
+      threads: 4
+      sslmode: require
+      # Allows sources in another database (the zero-ETL database fieldops_cdc).
+      ra3_node: true

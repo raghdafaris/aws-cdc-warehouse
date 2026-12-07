@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: One row per customer; renamed and lightly cleaned.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: email
+        data_tests: [unique, not_null]
+      - name: segment
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['residential', 'commercial']
+
+  - name: stg_technicians
+    description: One row per technician.
+    columns:
+      - name: technician_id
+        data_tests: [unique, not_null]
+
+  - name: stg_jobs
+    description: One row per job (booking).
+    columns:
+      - name: job_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('stg_customers')", field: customer_id}
+      - name: job_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['scheduled', 'in_progress', 'completed', 'cancelled']
+
+  - name: stg_invoices
+    description: One row per invoice; at most one invoice per job.
+    columns:
+      - name: invoice_id
+        data_tests: [unique, not_null]
+      - name: job_id
+        data_tests:
+          - unique
+          - relationships:
+              arguments: {to: "ref('stg_jobs')", field: job_id}
+      - name: invoice_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['draft', 'sent', 'paid', 'void']
+
+  - name: stg_payments
+    description: One row per payment.
+    columns:
+      - name: payment_id
+        data_tests: [unique, not_null]
+      - name: invoice_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('stg_invoices')", field: invoice_id}

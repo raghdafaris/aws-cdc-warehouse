@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: ops
+    description: >
+      Operational tables replicated from RDS PostgreSQL by the zero-ETL integration
+      (full load, then ongoing inserts, updates and deletes).
+    database: fieldops_cdc
+    schema: ops
+    config:
+      loaded_at_field: updated_at
+      freshness:
+        warn_after: {count: 24, period: hour}
+    tables:
+      - name: customers
+      - name: technicians
+      - name: jobs
+      - name: invoices
+      - name: payments
