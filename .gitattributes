@@ -1,0 +1,4 @@
+# Keep Unix line endings for files that run in Linux/WSL.
+*.sh   text eol=lf
+.env*  text eol=lf
+*.py   text eol=lf
